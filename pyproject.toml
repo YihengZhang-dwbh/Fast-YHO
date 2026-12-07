@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fast-yho"
+version = "0.1.0"
+description = "Fast YHO matrix updates for PyTorch"
+requires-python = ">=3.9"
+dependencies = ["torch>=2.2"]
+readme = "README.md"
+
+[tool.setuptools]
+packages = ["fast_yho"]
