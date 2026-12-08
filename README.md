@@ -10,15 +10,6 @@ Five update rules start from the same two sample outputs, with update RMS fixed 
 
 ![Three synchronized views of the paper's S-shaped valley experiment](docs/animations/s-valley-paper-warm-walls.gif)
 
-<details>
-<summary>Earlier S-shaped valley replay</summary>
-
-This earlier experiment uses the same start, RMS, and gradient averaging on a steeper valley floor. The replay ends at update 1,940, by which point exact YHO and Fast YHO have both reached the target disk. Muon first reaches it at update 2,533 in the full run.
-
-![Earlier S-shaped valley replay with overhead trajectories and loss](docs/animations/s-valley-earlier-run.gif)
-
-</details>
-
 ## Quick start
 
 With PyTorch installed, run these commands from the repository root.
