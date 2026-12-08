@@ -8,7 +8,7 @@ Fast-YHO is a PyTorch optimizer for linear weight matrices. It uses the second m
 
 Five update rules start from the same two sample outputs, with update RMS fixed at 0.003125 and gradient averaging at 0.9. The 3D, overhead, and loss panels stop at update 1,960, when exact YHO first places both samples inside the target disk. Fast YHO and Muon reach the disk at updates 1,995 and 2,546 in the full run.
 
-![Three synchronized views of the paper's S-shaped valley experiment](docs/animations/s-valley-paper.gif)
+![Three synchronized views of the paper's S-shaped valley experiment](docs/animations/s-valley-paper-warm-walls.gif)
 
 <details>
 <summary>Earlier S-shaped valley replay</summary>
