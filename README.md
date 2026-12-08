@@ -2,6 +2,32 @@
 
 Fast-YHO is a PyTorch optimizer for linear weight matrices. It uses the second moment of the layer inputs to redistribute a fixed update budget across feature directions. The input whitening backend and refresh interval are configurable at both zero and positive signal scales.
 
+## Animated demos
+
+### The paper's S-shaped valley
+
+Five update rules start from the same two sample outputs, with update RMS fixed at 0.003125 and gradient averaging at 0.9. The 3D, overhead, and loss panels stop at update 1,960, when exact YHO first places both samples inside the target disk. Fast YHO and Muon reach the disk at updates 1,995 and 2,546 in the full run.
+
+![Three synchronized views of the paper's S-shaped valley experiment](docs/animations/s-valley-paper.gif)
+
+<details>
+<summary>Full 10,000-update replay of the earlier S-shaped valley</summary>
+
+This earlier experiment uses the same start, RMS, and gradient averaging on a steeper valley floor. Exact YHO, Fast YHO, and Muon first reach the target disk at updates 1,933, 1,940, and 2,533, respectively. The replay shows how the sample outputs move near the target over the full run.
+
+![Full S-shaped valley replay with overhead views and training loss](docs/animations/s-valley-full-replay.gif)
+
+</details>
+
+<details>
+<summary>S-shaped valley at a larger fixed update RMS</summary>
+
+At RMS 0.025 and gradient averaging 0.9, Fast YHO and exact YHO move both samples past the bend at updates 189 and 346. Muon stays before the bend over 10,000 updates. Mean loss over the final 100 updates is 0.0365 for Fast YHO, 0.0763 for exact YHO, and 0.3642 for Muon.
+
+![S-shaped valley comparison at the larger common update RMS](docs/animations/s-valley-larger-step.gif)
+
+</details>
+
 ## Quick start
 
 With PyTorch installed, run these commands from the repository root.
