@@ -2,6 +2,8 @@
 
 Fast-YHO is a PyTorch optimizer for linear weight matrices. It uses the second moment of the layer inputs to redistribute a fixed update budget across feature directions. The input whitening backend and refresh interval are configurable at both zero and positive signal scales.
 
+[Paper website and interactive demos](https://osds-research.github.io/).
+
 ## Animated demos
 
 ### The paper's S-shaped valley
