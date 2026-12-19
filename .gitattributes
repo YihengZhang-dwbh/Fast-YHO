@@ -1,0 +1,5 @@
+*.py text eol=lf
+*.sh text eol=lf
+*.toml text eol=lf
+experiments/requirements.txt text eol=lf
+experiments/MD5SUMS text eol=lf
