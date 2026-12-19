@@ -113,6 +113,15 @@ python -m pip install -r experiments/requirements.txt
 python -m experiments.check
 ~~~
 
+For **Qwen2 1.34B and the 4B decoder**, rebuild the paper's OpenWebText-100K splits once and use the same directory for both runs. This CPU step downloads the pinned dataset and tokenizer, then verifies every token in order against the SHA-256 fingerprints of the original streams.
+
+~~~bash
+export DATA_DIR="$PWD/data/owt-paper"
+python -m experiments.prepare --data "$DATA_DIR"
+~~~
+
+The training pool contains **212,596 complete sequences of 512 tokens**. If you used the earlier preparation script, rebuild in a fresh directory. It used source order and included all 50 validation documents. See the [split, checksums and offline verification instructions](experiments/README.md#openwebtext-100k-data).
+
 ## Optimizer settings
 
 | Argument | Default | Effect |

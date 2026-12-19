@@ -4,26 +4,32 @@ import json
 import tempfile
 from pathlib import Path
 
+import numpy as np
 import torch
 
 from .decoder import rate
-from .prepare import pack
+from .prepare import pack, split_indices, verify
 from .report import compare
 from .run import main
 
 
 def check(device):
-    class Dataset:
-        def __len__(self):
-            return 2
-
-        def __getitem__(self, index):
-            return {"text": ["ab", "cd"][index]}
-
-    def encode(texts, **kwargs):
-        return {"input_ids": [list(map(ord, text)) for text in texts]}
-
-    torch.testing.assert_close(pack(Dataset(), encode, 3), torch.tensor([97, 98, 99], dtype=torch.int32))
+    indices = split_indices()
+    val, train = indices["val"], indices["train"]
+    np.testing.assert_array_equal(np.sort(np.concatenate([val, train])), np.arange(100000))
+    np.testing.assert_array_equal(val[[0, -1]], [64992, 82032])
+    np.testing.assert_array_equal(train[[0, -1]], [10950, 31310])
+    if len(val) != 50 or len(train) != 99950:
+        raise RuntimeError("Unexpected document split")
+    ids = pack([[97, 98], [99], [100, 101]], [2, 0])
+    np.testing.assert_array_equal(ids, [100, 101, 97, 98])
+    try:
+        verify(np.zeros(94329, dtype=np.int32), "val")
+    except ValueError as exc:
+        if "SHA256" not in str(exc):
+            raise
+    else:
+        raise RuntimeError("Incorrect token content passed verification")
     a = [dict(step=k, train_loss=2., ms=1.) for k in range(1, 1001)]
     b = [dict(step=k, train_loss=2. if k <= 500 else 1., ms=2.) for k in range(1, 1001)]
     result = compare(a, b)

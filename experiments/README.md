@@ -15,7 +15,7 @@ python -m unittest discover -s tests -v
 python -m experiments.check
 ~~~
 
-The last command runs small synthetic models offline. It checks paired first losses, the shared Qwen2 fork, scheduled learning rates, the 4B cache phase across a restart and the comparison windows. For the CUDA check run `CUDA_VISIBLE_DEVICES=0 python -m experiments.check --device cuda`. The short runs do not estimate training quality or full-size memory.
+The last command runs small synthetic models offline. It checks the document split and fingerprint guard, paired first losses, the shared Qwen2 fork, scheduled learning rates, the 4B cache phase across a restart and the comparison windows. For the CUDA check run `CUDA_VISIBLE_DEVICES=0 python -m experiments.check --device cuda`. The short runs do not estimate training quality or full-size memory.
 
 **Choose one recipe at a time.** The Linux launcher checks the selected GPU with the small suite before full training. Each optimizer runs to completion before the next starts. Each command needs a fresh output directory. No device is selected automatically. For individual runs see `python -m experiments.run --help`. Use `--smoke` for small synthetic inputs and `--full` for the paper budget.
 
@@ -45,15 +45,36 @@ The first full run downloads [TinyShakespeare](https://github.com/karpathy/char-
 
 ## OpenWebText-100K data
 
-Qwen2 and the 4B decoder use [Elriggs/openwebtext-100k](https://huggingface.co/datasets/Elriggs/openwebtext-100k). They draw 512-token sequences uniformly **with replacement** from a fixed pool. Both arms draw the same indices with a CPU generator seeded by 42 plus the global update number. The 327.68 million tokens processed by each 4B run include repeated draws.
-
-* **Existing file.** Set `DATA_DIR` to a directory containing `openwebtext-100k_train.bin`. The research loader used a flat list of token IDs serialized by `torch.save`. A flat int32 or int64 tensor also works. Use only trusted files. The archived training pool had 212,596 complete sequences.
-* **New stream.** The archived metadata does not identify the exact tokenizer revision and split procedure. [prepare.py](prepare.py) provides a reproducible alternative. It tokenizes the train split in dataset order with [Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B), concatenates documents and retains the first 212,596 complete sequences. It writes the resolved revisions and SHA-256 to a JSON sidecar. Pass those same revisions via `--dataset-revision` and `--tokenizer-revision` to repeat the build. Use the **same file** across all branches. Treat results on a new stream as a new paired experiment.
+Run [prepare.py](prepare.py) once on CPU after setup. Keep `DATA_DIR` exported in the shell used for the Qwen2 and 4B commands below. The script downloads the source text and tokenizer files, checks both complete token streams against the original fingerprints, then writes and reloads both files. It refuses to overwrite existing data.
 
 ~~~bash
-export DATA_DIR="$PWD/data"
+export DATA_DIR="$PWD/data/owt-paper"
 python -m experiments.prepare --data "$DATA_DIR"
 ~~~
+
+**Upgrading from the earlier script.** Choose a fresh directory. The previous script took a prefix in source order that included all 50 original validation documents. Keep earlier runs separate from paper reproductions. The paper runs used the split below.
+
+**Document order.** We reproduced both archived streams with [Elriggs/openwebtext-100k at 2b7bfd9](https://huggingface.co/datasets/Elriggs/openwebtext-100k/tree/2b7bfd980d5227806de62ac735f40712a4881273) and the [Qwen2.5-0.5B tokenizer at 060db64](https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987). The first 50 indices of `np.random.default_rng(2357).permutation(100000)` select validation documents. The remaining 99,950 select training documents. Each document is tokenized independently. Within each split, the script concatenates the IDs in permutation order without inserting separators.
+
+| File | Documents | Token IDs | Complete 512-token sequences | Unused tail |
+| --- | ---: | ---: | ---: | ---: |
+| `openwebtext-100k_train.bin` | 99,950 | 108,849,244 | 212,596 | 92 |
+| `openwebtext-100k_val.bin` | 50 | 94,329 | 184 | 121 |
+
+**Offline verification.** For a trusted pair of existing files, set `DATA_DIR` to their directory and run the following command. Both splits must print `Verified`. The checksums cover all IDs including the tails, encoded as contiguous little-endian int32 values. This allows the original Python lists and rebuilt PyTorch tensors to have different file hashes.
+
+~~~bash
+python -m experiments.prepare --data "$DATA_DIR" --verify-only
+~~~
+
+| Split | SHA-256 of ordered token IDs |
+| --- | --- |
+| Train | `741cea283ca15ff96d4a472d72a6ccc2e8d53c7669c8a49a96b4bf676fdacc51` |
+| Validation | `7c12269e582940276b1c3be2921caee36c6cc18dc1179cd83e4ea499dc57a110` |
+
+To rebuild offline, add `--source /path/to/source` to the build command. Put `train-00000-of-00001-10a4de027237eace.parquet` in that directory and the pinned tokenizer files in its `Qwen/` subdirectory.
+
+**Training order.** Both arms draw 512-token sequences uniformly **with replacement** from the training pool. They draw the same indices with a CPU generator seeded by 42 plus the global update number. The 327.68 million tokens processed by each 4B run include repeated draws.
 
 Both models use randomly initialized Hugging Face Qwen2 decoders with 16 attention and key/value heads, a vocabulary of 151,936, tied embeddings, gradient checkpointing and FP32 master weights. The [shared setup](common.py) records the file hash and software versions. The repository contains training code and reference summaries. Original datasets, weights and server logs are not distributed here.
 
