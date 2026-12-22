@@ -33,7 +33,9 @@ The implementation uses triangular solves, reuses $F$ across steps and approxima
 
 ## Results from the paper
 
-These are training cross-entropies from the authors' research runs. Each number averages the last 500 updates of the indicated window. The Qwen2 and 4B runs match the batch order within each comparison and sample [OpenWebText-100K](https://huggingface.co/datasets/Elriggs/openwebtext-100k) with replacement.
+These are training cross-entropies from the authors' research runs. Each number averages the last 500 updates of the indicated window.
+
+For the 1.34B and 3.98B experiments, we used [OpenWebText-100K](https://huggingface.co/datasets/Elriggs/openwebtext-100k) following the [Muon training example in Moonshot AI’s Moonlight repository](https://github.com/MoonshotAI/Moonlight/blob/master/examples/toy_train.py). We split the documents using [nanoGPT’s OpenWebText protocol](https://github.com/karpathy/nanoGPT/blob/master/data/openwebtext/prepare.py) and sampled training sequences with replacement in the same order within each comparison.
 
 | Experiment | Comparison | Muon | Fast YHO | Reduction |
 | --- | --- | ---: | ---: | ---: |

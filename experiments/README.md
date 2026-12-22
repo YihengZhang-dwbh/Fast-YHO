@@ -45,6 +45,8 @@ The first full run downloads [TinyShakespeare](https://github.com/karpathy/char-
 
 ## OpenWebText-100K data
 
+We followed [Moonlight’s Muon training example](https://github.com/MoonshotAI/Moonlight/blob/master/examples/toy_train.py) for the dataset, Qwen2.5-0.5B tokenizer and 512-token sequence length. We used [nanoGPT’s OpenWebText split](https://github.com/karpathy/nanoGPT/blob/master/data/openwebtext/prepare.py) to shuffle the documents with seed 2357 and hold out 0.05% for validation.
+
 Run [prepare.py](prepare.py) once on CPU after setup. Keep `DATA_DIR` exported in the shell used for the Qwen2 and 4B commands below. The script downloads the source text and tokenizer files, checks both complete token streams against the original fingerprints, then writes and reloads both files. It refuses to overwrite existing data.
 
 ~~~bash
